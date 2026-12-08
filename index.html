@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>今日の勉強・まず1問</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eee8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a2a24" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="今日の勉強">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+/* 紙と赤ペン（明るい画面）／黒板とチョーク（暗い画面）。字は端末に入っているものだけを使う。 */
+:root {
+  color-scheme: light dark;
+  --mat: #e6eee8;        /* 机のマット */
+  --grid: rgba(33, 72, 59, .07);
+  --paper: #ffffff;      /* 答案用紙 */
+  --ink: #1f2328;        /* 鉛筆 */
+  --soft: #5b6762;
+  --rule: #c7d4cc;
+  --tint: #f2f6f3;
+  --pen: #d6392b;        /* 赤ペン */
+  --pen-soft: #fbeae7;
+  --act: #1f2328;
+  --on-act: #ffffff;
+  --brand: "YuKyokasho Yoko", "YuKyokasho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --display: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mat: #1a2a24;      /* 黒板 */
+    --grid: rgba(255, 255, 255, 0);
+    --paper: #21342d;
+    --ink: #f1f4ec;      /* 白チョーク */
+    --soft: #a9bbb0;
+    --rule: #4d665b;
+    --tint: #293e36;
+    --pen: #ff9384;      /* 赤チョーク */
+    --pen-soft: #3a2f2c;
+    --act: #f1f4ec;
+    --on-act: #1a2a24;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; color: var(--ink); font: 17px/1.75 var(--body);
+  background-color: var(--mat);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+p, h1, h2, table { margin: 0; }
+.top, main { width: min(100% - 28px, 560px); margin-inline: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 2px 12px; }
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand strong { font: 600 19px/1.3 var(--brand); white-space: nowrap; }
+.brand span { color: var(--soft); font-size: 13px; white-space: nowrap; }
+/* 直近14日のマス目。解いた日は塗る */
+.days { display: grid; grid-template-columns: repeat(14, 9px); gap: 3px; flex: none; }
+.days i { width: 9px; height: 9px; border: 1px solid var(--rule); background: transparent; }
+.days i.on { background: var(--ink); border-color: var(--ink); }
+.days i.now { outline: 1.5px solid var(--pen); outline-offset: 1px; }
+
+.sheet {
+  position: relative; overflow: hidden; background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 20px 18px 22px; box-shadow: 3px 4px 0 rgba(31, 35, 40, .07);
+}
+.from { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 2px; color: var(--soft); font-size: 13px; padding-right: 76px; }
+#category { color: var(--ink); font-weight: 700; }
+#again { border: 1px solid var(--pen); color: var(--pen); border-radius: 2px; padding: 0 6px; font-size: 12px; line-height: 1.6; }
+h1 { margin: 12px 0 14px; font: 600 23px/1.6 var(--display); letter-spacing: .01em; text-wrap: pretty; overflow-wrap: anywhere; }
+h1:focus, h2:focus { outline: none; }
+#premise { margin-bottom: 14px; font-size: 16px; }
+#facts { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 16px; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+#facts th, #facts td { padding: 9px 4px; border-top: 1px solid var(--rule); vertical-align: baseline; }
+#facts tr:first-child th, #facts tr:first-child td { border-top: 0; }
+#facts th { text-align: left; font-weight: 400; color: var(--soft); }
+#facts td { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+#cue { color: var(--soft); font-size: 15px; margin-bottom: 14px; }
+#writing { margin-bottom: 14px; }
+#writing label { display: block; color: var(--soft); font-size: 14px; margin-bottom: 4px; }
+textarea {
+  display: block; width: 100%; padding: 10px 12px; font: 16px/1.7 var(--body); color: var(--ink);
+  background: var(--tint); border: 1px solid var(--rule); border-radius: 3px; resize: none;
+}
+textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.count { text-align: right; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+button, a { font-family: inherit; touch-action: manipulation; }
+button { cursor: pointer; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 4px; min-height: 48px; padding: 8px 16px; font-size: 16px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.primary { width: 100%; min-height: 54px; color: var(--on-act); background: var(--act); border-color: var(--act); font-weight: 650; font-size: 17px; letter-spacing: .04em; }
+button.primary:active { opacity: .8; }
+
+#answer { border-top: 1px dashed var(--rule); margin-top: 4px; padding-top: 16px; }
+#mine { margin-bottom: 14px; padding: 8px 12px; background: var(--tint); border-left: 3px solid var(--rule); overflow-wrap: anywhere; white-space: pre-wrap; font-size: 16px; }
+#mine small { display: block; color: var(--soft); font-size: 13px; }
+#answer-kind { color: var(--pen); font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+h2 { margin: 2px 0 8px; font: 650 21px/1.6 var(--body); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+#reason { font-size: 16px; }
+#marking { margin-top: 20px; }
+#mark-ask { color: var(--soft); font-size: 14px; margin-bottom: 8px; }
+.marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.marks button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px 8px; min-height: 84px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+.marks svg { width: 38px; height: 38px; color: var(--pen); }
+.marks button[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); color: var(--ink); }
+.marks button:active { transform: translateY(1px); }
+svg.mk path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#done { margin-top: 16px; }
+#done-text { font-weight: 650; margin-bottom: 10px; }
+#next { width: 100%; }
+#source { display: inline-block; margin-top: 12px; padding: 11px 0; color: var(--soft); font-size: 14px; text-underline-offset: 3px; }
+/* 赤ペンの印。押した瞬間に、用紙の右上へ書く */
+#stamp { position: absolute; top: 8px; right: 10px; width: 68px; height: 68px; color: var(--pen); transform: rotate(-9deg); pointer-events: none; opacity: .9; }
+#stamp svg { display: block; width: 100%; height: 100%; }
+#stamp path { stroke-dasharray: 260; stroke-dashoffset: 0; }
+#stamp.draw path { animation: draw .42s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { #stamp.draw path { animation: none; } }
+
+.note { margin: 12px 2px 0; color: var(--soft); font-size: 14px; }
+#install { margin-top: 14px; padding: 12px 14px; background: var(--paper); border: 1px dashed var(--rule); border-radius: 3px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+#install p { flex: 1; }
+#install button { min-height: 44px; padding: 4px 12px; font-size: 14px; flex: none; }
+#record { margin: 18px 2px 40px; color: var(--soft); font-size: 14px; }
+#record summary { cursor: pointer; width: fit-content; padding: 10px 0; min-height: 44px; }
+#record dl { margin: 6px 0 12px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 2px; }
+#record dt { color: var(--soft); }
+#record dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+#record button { min-height: 44px; font-size: 14px; }
+#record textarea { margin-top: 8px; font-size: 13px; height: 120px; }
+@media (max-width: 350px) {
+  .top, main { width: calc(100% - 20px); }
+  .sheet { padding: 16px 14px 18px; }
+  h1 { font-size: 21px; }
+  .marks { gap: 6px; }
+  .marks button { font-size: 12px; }
+  .days { grid-template-columns: repeat(7, 9px); }
+  .days i:nth-child(-n+7) { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>今日の勉強</strong><span id="today-count">まず1問</span></div>
+  <div class="days" id="days" role="img" aria-label="直近14日"></div>
+</header>
+<main>
+  <article class="sheet" aria-labelledby="question">
+    <p class="from"><span id="category"></span><span id="attribution"></span><span id="again" hidden></span></p>
+    <h1 id="question" tabindex="-1"></h1>
+    <p id="premise" hidden></p>
+    <table id="facts" hidden><tbody></tbody></table>
+    <section id="ask">
+      <p id="cue"></p>
+      <div id="writing" hidden>
+        <label for="line">一文を書いてみる（書かなくても進めます）</label>
+        <textarea id="line" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <p class="count"><span id="count">0</span>字</p>
+      </div>
+      <button class="primary" id="reveal" type="button" aria-controls="answer">答えを見る</button>
+    </section>
+    <section id="answer" aria-labelledby="answer-title" hidden>
+      <div id="mine" hidden><small>自分の一文</small><span id="mine-text"></span></div>
+      <p id="answer-kind"></p>
+      <h2 id="answer-title" tabindex="-1"></h2>
+      <p id="reason"></p>
+      <div id="marking">
+        <p id="mark-ask">どうでしたか。押すと記録します。</p>
+        <div class="marks">
+          <button type="button" data-mark="o" aria-pressed="false" aria-label="まる。できた"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M34 8C19 7 8 18 8 32s11 25 25 24 23-11 23-25C56 18 47 9 34 9"/></svg>できた</button>
+          <button type="button" data-mark="t" aria-pressed="false" aria-label="さんかく。あやしい"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M33 9 8 54h49L32 10"/></svg>あやしい</button>
+          <button type="button" data-mark="x" aria-pressed="false" aria-label="ばつ。できなかった"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 12 52 53M52 12 12 52"/></svg>できなかった</button>
+        </div>
+      </div>
+      <div id="done" hidden>
+        <p id="done-text" role="status"></p>
+        <button id="next" type="button">もう1問</button>
+      </div>
+      <a id="source" target="_blank" rel="noopener noreferrer"></a>
+    </section>
+    <div id="stamp" aria-hidden="true" hidden><svg class="mk" viewBox="0 0 64 64"><path d=""/></svg></div>
+    <noscript>問題と答えを表示するには、JavaScript を有効にしてください。</noscript>
+  </article>
+  <p class="note" id="storage-note" role="status" hidden>この端末では記録を保存できません。開いている間は続けられます。</p>
+  <aside id="install" hidden>
+    <p>iPhone では、共有ボタンから「ホーム画面に追加」を選ぶと、アイコンから開けます。記録は、追加したあとのアプリの中に残ります。</p>
+    <button type="button" id="install-close">閉じる</button>
+  </aside>
+  <details id="record">
+    <summary>これまでの記録</summary>
+    <dl>
+      <dt>解いた日</dt><dd id="rec-days"></dd>
+      <dt>解いた回数</dt><dd id="rec-total"></dd>
+      <dt>まだ出ていない問題</dt><dd id="rec-unseen"></dd>
+    </dl>
+    <button type="button" id="copy">記録をコピーする</button>
+    <textarea id="dump" readonly hidden aria-label="記録（日付・問題・印）"></textarea>
+  </details>
+</main>
+<script>
+'use strict';
+/* 今日の勉強・まず1問（スマホ版）。問題は下の CARDS に入っている。記録はこの端末の中だけに残す。 */
+const SOURCES = {"R7_IV":{"label":"事例Ⅳ・財務","year":"令和7年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2025/D2JI2025.pdf"},"R6_IV":{"label":"事例Ⅳ・財務","year":"令和6年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2024/D2JI2024.pdf"},"R8_IV":{"label":"事例Ⅳ・財務","year":"令和8年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2026/D2JI2026.pdf"},"R8_I":{"label":"事例Ⅰ・組織","year":"令和8年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2026/A2JI2026.pdf"},"R8_II":{"label":"事例Ⅱ・マーケ","year":"令和8年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2026/B2JI2026.pdf"},"R8_III":{"label":"事例Ⅲ・生産","year":"令和8年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2026/C2JI2026.pdf"},"H29_III":{"label":"事例Ⅲ・生産","year":"平成29年度","url":"https://www.jf-cmca.jp/attach/test/shikenmondai/2ji2017/c2ji2017.pdf"}};
+const CARDS = [{"id":"r7iv-2-1-a","src":"R7_IV","ref":"第2問 設問1","page":5,"kind":"calc","question":"製品Xを1基売ると、固定費の回収にいくら回せますか。","premise":null,"facts":[["1基の販売価格","600千円"],["1基の変動費","230千円"]],"cue":"金額か式を、頭の中でひとつ。","answer":"370千円（37万円）","reason":"販売価格600千円から変動費230千円を引くと、1基当たりの限界利益が出ます。"},{"id":"r7iv-2-1-b","src":"R7_IV","ref":"第2問 設問1","page":5,"kind":"calc","question":"Xを2基、Yを3基売ると、合わせた限界利益はいくらですか。","premise":null,"facts":[["Xの限界利益","370千円／基"],["Yの限界利益","420千円／基"]],"cue":"掛け算を二つ並べるだけでも十分です。","answer":"2,000千円（200万円）","reason":"370 × 2 ＋ 420 × 3 ＝ 2,000千円。販売数量の比をそのまま1組にすると、固定費を何組で回収できるか考えられます。"},{"id":"r7iv-2-1-c","src":"R7_IV","ref":"第2問 設問1","page":5,"kind":"calc","question":"固定費を回収するには、何組売ればよいですか。","premise":null,"facts":[["固定費の合計","480,000千円"],["1組の限界利益","2,000千円"]],"cue":"暗算しにくければ、割り算の式だけで。","answer":"240組","reason":"480,000 ÷ 2,000 ＝ 240組。1組はXが2基、Yが3基なので、Xは480基、Yは720基です。"},{"id":"r7iv-2-1-d","src":"R7_IV","ref":"第2問 設問1","page":5,"kind":"calc","question":"この数量を売ったときの売上高を、円で表す式は？","premise":null,"facts":[["Xの販売数量・単価","480基 × 600千円"],["Yの販売数量・単価","720基 × 560千円"]],"cue":"計算は後回しでかまいません。単位の変え方まで考えます。","answer":"（480 × 600 ＋ 720 × 560）× 1,000 ＝ 691,200,000円","reason":"数量と単価を掛けて足すと691,200千円。円で答えるため、最後に1,000倍します。"},{"id":"h29iii-1-0-a","src":"H29_III","ref":"第1問","page":5,"kind":"write","question":"「専任担当者を置く」。その人が何をするか、一文足すと？","premise":"C社では機械加工班と製缶板金班がそれぞれ部品を作り、同じ木工加工機に組み上げます。","facts":null,"cue":"二つの班の仕事をどう合わせるか、ひとことで。","answer":"担当者が、両班の部品が組立日にそろうように工程を計画し、進み具合を確認する。","reason":"担当者の肩書に続けて、管理する対象と目的を書くと、具体的な対応策になります。"},{"id":"h29iii-2-0-a","src":"H29_III","ref":"第2問","page":5,"kind":"write","question":"担当者しか機械を動かせない職場で、新製品を作る余力をどう生みますか。","premise":"C社では、多くの作業者が自分の担当機械だけを操作できます。操作や加工のこつも、各担当者が個別に持っています。","facts":null,"cue":"「どう教えるか」と「何ができるようになるか」を一文で。","answer":"担当者の加工手順を標準化し、実地訓練で互いの機械を扱えるようにして、繁忙工程に応援を回す。","reason":"「多能工化する」に、教える内容と人員を融通する場面を加えると、生産余力が生まれる理由が伝わります。"},{"id":"h29iii-3-0-a","src":"H29_III","ref":"第3問","page":5,"kind":"write","question":"展示会で人が集まった実演を、ホームページでどう商談につなげますか。","premise":"初めてNC機械に触れる来場者が、複雑な形の木工加工を実演で見て、操作方法などを尋ねました。","facts":null,"cue":"「見てもらうこと」と「見た人の次の行動」を一つずつ。","answer":"複雑な形を加工する実演動画を掲載し、その場で加工したい形や操作方法を相談できる窓口を設ける。","reason":"実演を見せると製品の良さが伝わり、相談を受けると個別提案へ進めます。原問では、問い合わせ後の社内対応も求められます。"},{"id":"h29iii-4-0-a","src":"H29_III","ref":"第4問","page":5,"kind":"write","question":"大きな設備投資や増員をせずに、木工加工機にどんなサービスを付けられますか。","premise":"展示会では、加工用のプログラムも提供してもらえるのかと、顧客から質問が出ました。","facts":null,"cue":"顧客の困りごとに結び付けて、一案だけ。","answer":"用途別の加工プログラムを用意し、機械と併せて提供する。","reason":"プログラムの準備に悩む顧客が導入しやすくなります。作成済みプログラムを複数社で使えれば、追加負担も抑えられます。"}];
+const KEY = 'kyo1mon.v1.state';
+const MARKS = {
+  o: {sign: '○', path: 'M34 8C19 7 8 18 8 32s11 25 25 24 23-11 23-25C56 18 47 9 34 9'},
+  t: {sign: '△', path: 'M33 9 8 54h49L32 10'},
+  x: {sign: '×', path: 'M13 12 52 53M52 12 12 52'}
+};
+const el = id => document.getElementById(id);
+const byId = new Map(CARDS.map(card => [card.id, card]));
+const TRACKS = {
+  calc: CARDS.filter(card => card.kind === 'calc').map(card => card.id),
+  write: CARDS.filter(card => card.kind === 'write').map(card => card.id)
+};
+let canSave = true;
+let state = load();
+let current = null;   // いま出している問題
+let attempt = null;   // この表示で付けた印 {before, wasNew, day}
+
+function blank() {
+  return {v: 1, cards: {}, log: [], turn: 'calc', cur: null, draft: null, lastReview: false, hint: false};
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { canSave = false; return blank(); }
+  if (!raw) return blank();
+  try {
+    const saved = JSON.parse(raw);
+    if (!saved || saved.v !== 1 || typeof saved.cards !== 'object' || !saved.cards || !Array.isArray(saved.log)) return blank();
+    return Object.assign(blank(), saved);
+  } catch (e) { return blank(); }
+}
+function save() {
+  if (canSave) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { canSave = false; }
+  }
+  el('storage-note').hidden = canSave;
+}
+function ymd(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+function today(offset) {
+  const date = new Date();
+  if (offset) date.setDate(date.getDate() + offset);
+  return ymd(date);
+}
+function addDays(day, gap) {
+  const part = day.split('-').map(Number);
+  return ymd(new Date(part[0], part[1] - 1, part[2] + gap));
+}
+function shortDay(day) {
+  const part = day.split('-').map(Number);
+  return part[1] + '月' + part[2] + '日';
+}
+function seen(id) { return Boolean(state.cards[id]); }
+
+/* 次に出す問題。続きの段 → 期限の来た復習と新しい問題を交互 → 計算と記述を交互。 */
+function pick(skipId, after) {
+  const day = today();
+  if (after) {
+    const track = TRACKS[after.kind];
+    const follow = byId.get(track[track.indexOf(after.id) + 1]);
+    if (follow && follow.src === after.src && follow.ref === after.ref && !seen(follow.id)) return follow;
+  }
+  const due = CARDS.filter(card => card.id !== skipId && seen(card.id) && state.cards[card.id].due <= day)
+    .sort((a, b) => state.cards[a.id].due.localeCompare(state.cards[b.id].due) || state.cards[a.id].last.localeCompare(state.cards[b.id].last));
+  const fresh = kind => TRACKS[kind].map(id => byId.get(id)).find(card => card.id !== skipId && !seen(card.id));
+  const other = state.turn === 'calc' ? 'write' : 'calc';
+  const unseen = fresh(state.turn) || fresh(other);
+  if (due.length && (!state.lastReview || !unseen)) return due[0];
+  if (unseen) return unseen;
+  const rest = CARDS.filter(card => card.id !== skipId && seen(card.id))
+    .sort((a, b) => state.cards[a.id].due.localeCompare(state.cards[b.id].due));
+  return rest[0] || CARDS[0];
+}
+
+function render(card, focus) {
+  current = card;
+  attempt = null;
+  state.cur = card.id;
+  save();
+  const source = SOURCES[card.src];
+  const before = state.cards[card.id];
+  el('category').textContent = source.label;
+  el('attribution').textContent = source.year + ' ' + card.ref + ' より';
+  el('again').hidden = !before;
+  el('again').textContent = before ? '復習　前回 ' + MARKS[before.mark].sign + '（' + shortDay(before.last) + '）' : '';
+  el('question').textContent = card.question;
+  el('premise').hidden = !card.premise;
+  el('premise').textContent = card.premise || '';
+  const body = el('facts').querySelector('tbody');
+  body.replaceChildren();
+  el('facts').hidden = !card.facts;
+  for (const pair of card.facts || []) {
+    const row = document.createElement('tr');
+    const name = document.createElement('th');
+    const value = document.createElement('td');
+    name.setAttribute('scope', 'row');
+    name.textContent = pair[0];
+    value.textContent = pair[1];
+    row.append(name, value);
+    body.append(row);
+  }
+  el('cue').textContent = card.cue;
+  const write = card.kind === 'write';
+  const draft = state.draft && state.draft.id === card.id ? state.draft.text : '';
+  el('writing').hidden = !write;
+  el('line').value = draft;
+  el('count').textContent = String(draft.length);
+  el('reveal').textContent = write ? '一文の例を見る' : '答えを見る';
+  el('answer-kind').textContent = write ? '一文の例' : '計算の答え';
+  el('answer-title').textContent = card.answer;
+  el('reason').textContent = card.reason;
+  el('source').href = source.url + '#page=' + card.page;
+  el('source').textContent = '元の設問を見る（公式PDF・' + card.page + 'ページ）';
+  el('answer').hidden = true;
+  el('ask').hidden = false;
+  el('done').hidden = true;
+  el('mark-ask').hidden = false;
+  el('stamp').hidden = true;
+  for (const button of document.querySelectorAll('[data-mark]')) button.setAttribute('aria-pressed', 'false');
+  header();
+  if (focus) {
+    el('question').focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+
+function reveal() {
+  if (!el('answer').hidden) return;
+  const mine = current.kind === 'write' ? el('line').value.trim() : '';
+  el('mine').hidden = !mine;
+  el('mine-text').textContent = mine;
+  el('ask').hidden = true;
+  el('answer').hidden = false;
+  el('answer-title').focus({preventScroll: true});
+}
+
+/* 印を付けたときだけ記録する。○は7日・21日・60日後、△は3日後、×は翌日にもう一度出す。 */
+function mark(sign) {
+  if (!MARKS[sign] || el('answer').hidden) return;
+  const day = today();
+  if (!attempt) {
+    const before = state.cards[current.id] || null;
+    attempt = {before: before, wasNew: !before, day: day};
+    state.log.push([day, current.id, sign]);
+    if (state.log.length > 3000) state.log = state.log.slice(-3000);
+  } else {
+    state.log[state.log.length - 1] = [attempt.day, current.id, sign];
+  }
+  const before = attempt.before;
+  const streak = sign === 'o' ? ((before && before.streak) || 0) + 1 : 0;
+  const gap = sign === 'x' ? 1 : sign === 't' ? 3 : [7, 21, 60][Math.min(streak, 3) - 1];
+  state.cards[current.id] = {n: ((before && before.n) || 0) + 1, last: attempt.day, mark: sign, streak: streak, due: addDays(attempt.day, gap)};
+  state.cur = null;
+  if (state.draft && state.draft.id === current.id) state.draft = null;
+  if (attempt.wasNew) state.turn = current.kind === 'calc' ? 'write' : 'calc';
+  state.lastReview = !attempt.wasNew;
+  save();
+  for (const button of document.querySelectorAll('[data-mark]')) button.setAttribute('aria-pressed', String(button.dataset.mark === sign));
+  const stamp = el('stamp');
+  stamp.querySelector('path').setAttribute('d', MARKS[sign].path);
+  stamp.hidden = false;
+  stamp.classList.remove('draw');
+  if (stamp.getBoundingClientRect) stamp.getBoundingClientRect();
+  stamp.classList.add('draw');
+  const count = state.log.filter(entry => entry[0] === day).length;
+  const again = sign === 'x' ? '明日' : sign === 't' ? '3日後に' : shortDay(state.cards[current.id].due) + 'に';
+  el('done-text').textContent = (count === 1 ? '今日の1問を記録しました。ここで閉じて大丈夫です。' : '今日' + count + '問目を記録しました。') + again + 'もう一度出します。';
+  el('mark-ask').hidden = true;
+  el('done').hidden = false;
+  const track = TRACKS[current.kind];
+  const follow = byId.get(track[track.indexOf(current.id) + 1]);
+  const waiting = CARDS.filter(card => card.id !== current.id && seen(card.id) && state.cards[card.id].due <= day).length;
+  el('next').textContent = follow && follow.src === current.src && follow.ref === current.ref && !seen(follow.id) ? '続きの1問'
+    : waiting ? 'もう1問（復習があと' + waiting + '問）' : 'もう1問';
+  header();
+}
+
+function header() {
+  const day = today();
+  const days = new Set(state.log.map(entry => entry[0]));
+  const count = state.log.filter(entry => entry[0] === day).length;
+  el('today-count').textContent = count ? '今日 ' + count + '問' : 'まず1問';
+  const strip = el('days');
+  strip.replaceChildren();
+  let filled = 0;
+  for (let back = 13; back >= 0; back--) {
+    const cell = document.createElement('i');
+    const date = today(-back);
+    if (days.has(date)) { cell.className = 'on'; filled++; }
+    if (back === 0) cell.classList.add('now');
+    strip.append(cell);
+  }
+  strip.setAttribute('aria-label', '直近14日のうち、解いた日は' + filled + '日');
+  const totals = {o: 0, t: 0, x: 0};
+  for (const entry of state.log) if (totals[entry[2]] !== undefined) totals[entry[2]]++;
+  el('rec-days').textContent = days.size + '日';
+  el('rec-total').textContent = state.log.length + '回（○' + totals.o + '・△' + totals.t + '・×' + totals.x + '）';
+  el('rec-unseen').textContent = CARDS.filter(card => !seen(card.id)).length + '問（全' + CARDS.length + '問）';
+}
+
+function dump() {
+  const lines = ['日付\t出題\t問題\t印'];
+  for (const entry of state.log) {
+    const card = byId.get(entry[1]);
+    const from = card ? SOURCES[card.src].year + ' ' + SOURCES[card.src].label + ' ' + card.ref : entry[1];
+    lines.push([entry[0], from, card ? card.question : '', MARKS[entry[2]] ? MARKS[entry[2]].sign : entry[2]].join('\t'));
+  }
+  return lines.join('\n');
+}
+
+el('line').addEventListener('input', () => {
+  const text = el('line').value;
+  el('count').textContent = String(text.trim().length);
+  state.draft = {id: current.id, text: text};
+  save();
+});
+el('reveal').addEventListener('click', reveal);
+for (const button of document.querySelectorAll('[data-mark]')) button.addEventListener('click', () => mark(button.dataset.mark));
+el('next').addEventListener('click', () => render(pick(current.id, current), true));
+el('install-close').addEventListener('click', () => { state.hint = true; save(); el('install').hidden = true; });
+el('copy').addEventListener('click', () => {
+  const text = dump();
+  const show = () => { el('dump').hidden = false; el('dump').value = text; el('dump').focus(); if (el('dump').select) el('dump').select(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => { el('copy').textContent = 'コピーしました'; }, show);
+  } else { show(); }
+});
+/* 開いたままで日付が変わったら、印を付け終えた画面から次の問題へ進める */
+function wake() {
+  if (document.visibilityState === 'hidden') return;
+  if (attempt && attempt.day !== today()) render(pick(current.id), false);
+  else header();
+}
+document.addEventListener('visibilitychange', wake);
+window.addEventListener('pageshow', wake);
+
+const standalone = navigator.standalone === true || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
+el('install').hidden = standalone || state.hint;
+render(state.cur && byId.has(state.cur) ? byId.get(state.cur) : pick());
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
+</script>
+</body>
+</html>
