@@ -1,5 +1,5 @@
 // 一度開いたら電波がなくても動くように、画面を端末に保存する（版が変わると入れ替える）
-const VERSION = "kyo1mon-64877bc7f2eb";
+const VERSION = "kyo1mon-4ef022a8f3f7";
 const CORE = ["./", "index.html", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 
